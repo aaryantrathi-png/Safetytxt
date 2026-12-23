@@ -1,0 +1,64 @@
+{
+  "common": {
+    "appName": "SafetyTXT",
+    "loading": "Cargando...",
+    "retry": "Reintentar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Guardar",
+    "submit": "Enviar",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "done": "Listo",
+    "free": "Gratis",
+    "seeAll": "Ver todo",
+    "search": "Buscar",
+    "clear": "Limpiar",
+    "all": "Todos",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "networkError": "Error de red. Verifica tu conexión.",
+    "signInRequired": "Inicio de sesión requerido",
+    "signInPrompt": "Inicia sesión para acceder a tus cursos, progreso y certificados.",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "logout": "Cerrar sesión"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "courses": "Cursos",
+    "myCourse": "Mis Cursos",
+    "profile": "Perfil"
+  },
+  "home": {
+    "welcomeGuest": "Bienvenido a SafetyTXT",
+    "welcomeSubtitle": "Capacitación en seguridad, cumplimiento y fuerza laboral.",
+    "searchPlaceholder": "Buscar cursos de seguridad...",
+    "resumeCourse": "Continuar Aprendiendo",
+    "sectionsCount": "{{count}} secciones",
+    "lessonsProgress": "Lecciones y Cuestionarios",
+    "assignmentsProgress": "Tareas",
+    "focusOnTitle": "¿Necesitas soporte?",
+    "focusOnSubtitle": "Visita SafetyTXT en línea o contacta a nuestro equipo.",
+    "visitWebsite": "Visitar Sitio",
+    "contactUs": "Contáctanos",
+    "callSupport": "Llamar {{phone}}",
+    "previewCourses": "Cursos de Vista Previa"
+  },
+  "profile": {
+    "title": "Perfil",
+    "settings": "Configuración",
+    "myOrders": "Mis Pedidos",
+    "yourCourses": "Tus Cursos",
+    "logoutConfirmTitle": "Cerrar sesión",
+    "logoutConfirmMessage": "¿Seguro que deseas cerrar sesión en SafetyTXT?",
+    "noOrders": "No se encontraron pedidos.",
+    "noInProgressCourses": "No hay cursos en progreso."
+  },
+  "settings": {
+    "title": "Configuración",
+    "general": "General",
+    "password": "Contraseña",
+    "language": "Idioma",
+    "deleteAccount": "Eliminar Cuenta"
+  }
+}

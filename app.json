@@ -1,17 +1,28 @@
 {
   "expo": {
-    "name": "safetytxt-app",
-    "slug": "safetytxt-app",
+    "name": "SafetyTXT",
+    "slug": "safetytxt",
+    "owner": "safetytxt",
     "version": "1.0.0",
     "orientation": "portrait",
+    "scheme": [
+      "safetytxt",
+      "edumaapp"
+    ],
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.safetytxt.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow SafetyTXT to access your camera to update your profile photo.",
+        "NSPhotoLibraryUsageDescription": "Allow SafetyTXT to access your photo library to upload your profile photo or assignment files."
+      }
     },
     "android": {
+      "package": "com.safetytxt.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FBC815",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +30,36 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-image",
+      "expo-web-browser",
+      "expo-notifications",
+      "expo-image-picker",
+      "expo-video",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo-school.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#163345"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dd6a0d88-5f9e-4ad8-877e-31cc3bbc2215"
+      }
     }
   }
 }

@@ -1,0 +1,64 @@
+{
+  "common": {
+    "appName": "SafetyTXT",
+    "loading": "Carregando...",
+    "retry": "Tentar novamente",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Salvar",
+    "submit": "Enviar",
+    "back": "Voltar",
+    "close": "Fechar",
+    "done": "Concluído",
+    "free": "Grátis",
+    "seeAll": "Ver tudo",
+    "search": "Buscar",
+    "clear": "Limpar",
+    "all": "Todos",
+    "errorGeneric": "Algo deu errado. Tente novamente.",
+    "networkError": "Erro de rede. Verifique sua conexão.",
+    "signInRequired": "Login necessário",
+    "signInPrompt": "Entre para acessar seus cursos, progresso e certificados.",
+    "login": "Entrar",
+    "register": "Cadastrar",
+    "logout": "Sair"
+  },
+  "tabs": {
+    "home": "Início",
+    "courses": "Cursos",
+    "myCourse": "Meus Cursos",
+    "profile": "Perfil"
+  },
+  "home": {
+    "welcomeGuest": "Bem-vindo ao SafetyTXT",
+    "welcomeSubtitle": "Treinamento em segurança, conformidade e capacitação.",
+    "searchPlaceholder": "Buscar cursos de segurança...",
+    "resumeCourse": "Continuar Aprendendo",
+    "sectionsCount": "{{count}} seções",
+    "lessonsProgress": "Aulas e Quizzes",
+    "assignmentsProgress": "Tarefas",
+    "focusOnTitle": "Precisa de suporte?",
+    "focusOnSubtitle": "Visite o site da SafetyTXT ou fale com nossa equipe.",
+    "visitWebsite": "Visitar Site",
+    "contactUs": "Contato",
+    "callSupport": "Ligar {{phone}}",
+    "previewCourses": "Cursos em Prévia"
+  },
+  "profile": {
+    "title": "Perfil",
+    "settings": "Configurações",
+    "myOrders": "Meus Pedidos",
+    "yourCourses": "Seus Cursos",
+    "logoutConfirmTitle": "Sair",
+    "logoutConfirmMessage": "Tem certeza de que deseja sair do SafetyTXT?",
+    "noOrders": "Nenhum pedido encontrado.",
+    "noInProgressCourses": "Nenhum curso em andamento."
+  },
+  "settings": {
+    "title": "Configurações",
+    "general": "Geral",
+    "password": "Senha",
+    "language": "Idioma",
+    "deleteAccount": "Excluir Conta"
+  }
+}

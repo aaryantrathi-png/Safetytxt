@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 251 200 21;
+    --color-primary-pressed: 230 180 9;
+    --color-primary-soft: 254 243 199;
+    --color-auth-accent: 255 194 36;
+    --color-secondary: 22 51 69;
+    --color-secondary-pressed: 15 36 50;
+    --color-on-primary: 17 24 39;
+    --color-on-secondary: 255 255 255;
+    --color-background: 243 245 248;
+    --color-surface: 255 255 255;
+    --color-subtle: 236 238 242;
+    --color-border: 226 232 240;
+    --color-ink: 17 24 39;
+    --color-muted: 107 114 128;
+    --color-inactive-tab: 156 163 175;
+    --color-inactive-label: 107 114 128;
+    --color-contact-blue: 0 111 214;
+    --color-contact-blue-bright: 0 140 255;
+    --color-link-blue: 5 80 255;
+    --color-website-cyan: 14 165 233;
+    --color-success: 22 163 74;
+    --color-success-soft: 235 252 233;
+    --color-error: 180 35 44;
+    --color-error-soft: 253 236 236;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-primary: 251 200 21;
+      --color-primary-pressed: 230 180 9;
+      --color-primary-soft: 59 47 8;
+      --color-auth-accent: 255 194 36;
+      --color-secondary: 30 58 95;
+      --color-secondary-pressed: 20 40 61;
+      --color-on-primary: 17 24 39;
+      --color-on-secondary: 255 255 255;
+      --color-background: 11 17 32;
+      --color-surface: 17 24 39;
+      --color-subtle: 30 41 59;
+      --color-border: 38 50 68;
+      --color-ink: 248 250 252;
+      --color-muted: 148 163 184;
+      --color-inactive-tab: 100 116 139;
+      --color-inactive-label: 148 163 184;
+      --color-contact-blue: 37 99 235;
+      --color-contact-blue-bright: 56 189 248;
+      --color-link-blue: 96 165 250;
+      --color-website-cyan: 56 189 248;
+      --color-success: 34 197 94;
+      --color-success-soft: 14 46 29;
+      --color-error: 248 113 113;
+      --color-error-soft: 58 21 27;
+    }
+  }
+}
