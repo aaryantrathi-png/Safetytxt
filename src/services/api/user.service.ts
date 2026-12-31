@@ -18,6 +18,21 @@ export interface ChangePasswordPayload {
   password_confirmation: string;
 }
 
+export interface UploadPhotoResponse {
+  profile_photo_url: string;
+  user: UserProfile;
+}
+
+export interface RemovePhotoResponse {
+  message: string;
+  user: UserProfile;
+}
+
+export interface RegisterPushTokenPayload {
+  token: string;
+  platform: 'ios' | 'android';
+}
+
 export const userService = {
   async getMe(): Promise<UserProfile> {
     return requestWithSessionGuard<UserProfile>({
@@ -77,6 +92,67 @@ export const userService = {
     return requestWithSessionGuard<{ message: string }>({
       method: 'DELETE',
       url: '/me/two-factor',
+      data: { password },
+    });
+  },
+
+  async uploadPhoto(file: {
+    uri: string;
+    name?: string;
+    type?: string;
+  }): Promise<UploadPhotoResponse> {
+    const formData = new FormData();
+    const uri = file.uri;
+    const fileName = file.name || uri.split('/').pop() || 'profile-photo.jpg';
+    const ext = fileName.split('.').pop()?.toLowerCase() || 'jpg';
+    const mimeType =
+      file.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+
+    formData.append('photo', {
+      uri,
+      name: fileName,
+      type: mimeType,
+    } as unknown as Blob);
+
+    return requestWithSessionGuard<UploadPhotoResponse>({
+      method: 'POST',
+      url: '/me/photo',
+      data: formData,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  async removePhoto(): Promise<RemovePhotoResponse> {
+    return requestWithSessionGuard<RemovePhotoResponse>({
+      method: 'DELETE',
+      url: '/me/photo',
+    });
+  },
+
+  async registerPushToken(
+    payload: RegisterPushTokenPayload
+  ): Promise<{ message: string; id: number }> {
+    return requestWithSessionGuard<{ message: string; id: number }>({
+      method: 'POST',
+      url: '/me/push-token',
+      data: payload,
+    });
+  },
+
+  async removePushToken(token: string): Promise<{ message: string }> {
+    return requestWithSessionGuard<{ message: string }>({
+      method: 'DELETE',
+      url: '/me/push-token',
+      data: { token },
+    });
+  },
+
+  async deleteAccount(password: string): Promise<{ message: string }> {
+    return requestWithSessionGuard<{ message: string }>({
+      method: 'DELETE',
+      url: '/me',
       data: { password },
     });
   },

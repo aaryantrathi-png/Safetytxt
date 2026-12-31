@@ -20,6 +20,7 @@ import {
   useCompleteLesson,
   useLearnCurriculum,
   useLesson,
+  useQuizAttempts,
   useQuizQuestions,
   useSaveQuizAnswer,
   useStartQuizAttempt,
@@ -87,7 +88,15 @@ function parseLessonHtml(rawHtml: string): ParsedLessonContent {
 }
 
 export default function LearningPlayerScreen() {
-  const { courseId: slug } = useLocalSearchParams<{ courseId: string }>();
+  const {
+    courseId: slug,
+    itemType,
+    itemId,
+  } = useLocalSearchParams<{
+    courseId: string;
+    itemType?: 'lesson' | 'quiz';
+    itemId?: string;
+  }>();
   const { colors, themeVars } = useTheme();
   const courseSlug = slug ?? '';
   const router = useRouter();
@@ -113,13 +122,23 @@ export default function LearningPlayerScreen() {
 
   useEffect(() => {
     if (!activeTarget && allItems.length > 0) {
+      const requestedId = itemId ? Number(itemId) : null;
+      const requestedItem =
+        itemType && requestedId
+          ? allItems.find(
+              (i) => i.type === itemType && i.data.id === requestedId
+            )
+          : undefined;
+
       const firstOpen =
+        requestedItem ??
         allItems.find((i) =>
           i.type === 'lesson' ? !i.data.completed && !i.data.locked_until : !i.data.passed
-        ) ?? allItems[0];
+        ) ??
+        allItems[0];
       setActiveTarget({ type: firstOpen.type, id: firstOpen.data.id });
     }
-  }, [activeTarget, allItems]);
+  }, [activeTarget, allItems, itemType, itemId]);
 
   const activeIdx = activeTarget
     ? allItems.findIndex(
@@ -579,6 +598,7 @@ function QuizPlayer({
   const { colors } = useTheme();
 
   const questionsQuery = useQuizQuestions(quizItem.id);
+  const attemptsQuery = useQuizAttempts(quizItem.id);
   const startAttemptMutation = useStartQuizAttempt(quizItem.id);
   const saveAnswerMutation = useSaveQuizAnswer();
   const submitAttemptMutation = useSubmitQuizAttempt(slug);
@@ -590,6 +610,7 @@ function QuizPlayer({
   const [quizErrorMsg, setQuizErrorMsg] = useState<string | null>(null);
 
   const questions = questionsQuery.data ?? [];
+  const pastAttempts = attemptsQuery.data ?? [];
   const currentQ = questions[questionIdx];
 
   const handleStartQuiz = async () => {
@@ -604,8 +625,19 @@ function QuizPlayer({
     }
   };
 
-  const handleSelectAnswer = async (questionId: number, answerId: number) => {
-    const nextIds = [answerId];
+  const handleSelectAnswer = async (
+    questionId: number,
+    answerId: number,
+    questionType?: string
+  ) => {
+    const isMulti = questionType === 'multi_choice';
+    const current = selectedAnswers[questionId] ?? [];
+    const nextIds = isMulti
+      ? current.includes(answerId)
+        ? current.filter((id) => id !== answerId)
+        : [...current, answerId]
+      : [answerId];
+
     setSelectedAnswers((prev) => ({ ...prev, [questionId]: nextIds }));
 
     if (attemptId) {
@@ -693,6 +725,55 @@ function QuizPlayer({
             />
           </View>
         </View>
+
+        {pastAttempts.length > 0 ? (
+          <View className="bg-surface border border-border rounded-card p-4 mt-4">
+            <Text className="font-poppins-semibold text-[11px] tracking-[1.2px] text-muted uppercase mb-3">
+              PREVIOUS ATTEMPTS ({pastAttempts.length})
+            </Text>
+            <View className="gap-2.5">
+              {pastAttempts.map((att, idx) => (
+                <Pressable
+                  key={att.id}
+                  onPress={() => router.push(`/quiz-results/${slug}/${att.id}`)}
+                  className={`flex-row items-center justify-between py-2 active:opacity-80 ${
+                    idx > 0 ? 'border-t border-border/60 pt-3' : ''
+                  }`}
+                >
+                  <View className="flex-1 mr-2">
+                    <Text className="font-poppins-semibold text-[13px] text-ink">
+                      Attempt #{pastAttempts.length - idx} · {Math.round(att.score ?? 0)}%
+                    </Text>
+                    {att.completed_at ? (
+                      <Text className="font-poppins text-[11px] text-muted mt-0.5">
+                        {new Date(att.completed_at).toLocaleDateString()}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <View className="flex-row items-center gap-2">
+                    <Badge
+                      label={att.passed ? 'Passed' : att.status === 'in_progress' ? 'In Progress' : 'Failed'}
+                      tone={att.passed ? 'success' : att.status === 'in_progress' ? 'primary' : 'error'}
+                    />
+                    <Ionicons name="chevron-forward" size={15} color={colors.mutedText} />
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        <ActionModal
+          visible={Boolean(quizErrorMsg)}
+          tone="danger"
+          eyebrow="QUIZ ERROR"
+          title={t('common.errorGeneric')}
+          message={quizErrorMsg ?? ''}
+          icon="alert-circle-outline"
+          confirmLabel={t('common.ok')}
+          onConfirm={() => setQuizErrorMsg(null)}
+          onClose={() => setQuizErrorMsg(null)}
+        />
       </ScrollView>
     );
   }
@@ -721,6 +802,11 @@ function QuizPlayer({
       />
 
       <View className="bg-surface border border-border rounded-card p-5 mb-5">
+        {currentQ.type === 'multi_choice' ? (
+          <Text className="font-poppins-medium text-[11px] text-link-blue uppercase tracking-wider mb-1.5">
+            Select all that apply
+          </Text>
+        ) : null}
         <Text className="font-poppins-semibold text-[17px] leading-[24px] text-ink mb-4">
           {currentQ.title}
         </Text>
@@ -731,7 +817,7 @@ function QuizPlayer({
             return (
               <Pressable
                 key={opt.id}
-                onPress={() => handleSelectAnswer(currentQ.id, opt.id)}
+                onPress={() => handleSelectAnswer(currentQ.id, opt.id, currentQ.type)}
                 className={`min-h-[54px] px-3.5 py-3 rounded-control border flex-row items-center gap-3 ${
                   selected
                     ? 'bg-primary-soft border-primary'

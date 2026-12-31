@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   authService,
+  type ForgotPasswordPayload,
   type LoginPayload,
   type RegisterPayload,
+  type ResetPasswordPayload,
   type TwoFactorLoginPayload,
+  type VerifyPasswordOtpPayload,
 } from '@/services/api/auth.service';
 import { useAppDispatch } from '@/store/hooks';
 import {
@@ -11,6 +14,7 @@ import {
   persistSession,
   setTwoFactorChallenge,
 } from '@/store/slices/authSlice';
+import { unregisterPushTokenFromServer } from '@/utils/pushNotifications';
 
 export function useLogin() {
   const dispatch = useAppDispatch();
@@ -72,6 +76,7 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: async () => {
+      await unregisterPushTokenFromServer();
       try {
         await authService.logout();
       } catch {
@@ -82,5 +87,26 @@ export function useLogout() {
     onSuccess: () => {
       queryClient.clear();
     },
+  });
+}
+
+export function useRequestPasswordOtp() {
+  return useMutation({
+    mutationFn: (payload: ForgotPasswordPayload) =>
+      authService.requestPasswordOtp(payload),
+  });
+}
+
+export function useVerifyPasswordOtp() {
+  return useMutation({
+    mutationFn: (payload: VerifyPasswordOtpPayload) =>
+      authService.verifyPasswordOtp(payload),
+  });
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: (payload: ResetPasswordPayload) =>
+      authService.resetPassword(payload),
   });
 }

@@ -27,10 +27,14 @@ export default function ProfileScreen() {
   const token = useAppSelector((s) => s.auth.token);
   const user = useAppSelector((s) => s.auth.user);
   const localAvatar = useAppSelector((s) => s.app.localAvatar);
-  const avatarUri =
-    localAvatar && user?.id && localAvatar.userId === user.id
+  const fallbackLocalUri =
+    localAvatar && user?.id && localAvatar.userId === user.id && localAvatar.uri
       ? localAvatar.uri
       : null;
+  const avatarUri =
+    user?.profile_photo_url !== undefined
+      ? user.profile_photo_url
+      : fallbackLocalUri;
   const logoutMutation = useLogout();
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
@@ -214,11 +218,7 @@ export default function ProfileScreen() {
         {/* Branded Navy Slate User Identity Card */}
         <View className="bg-secondary rounded-card p-5 mb-4">
           <View className="flex-row items-center gap-3.5">
-            {avatarUri ? (
-              <Avatar uri={avatarUri} name={user?.name || 'Learner'} size={52} />
-            ) : (
-              <IconBox icon="person-outline" tone="primary" size={50} iconSize={22} />
-            )}
+            <Avatar uri={avatarUri} name={user?.name || user?.username || 'Learner'} size={52} />
             <View className="flex-1">
               <Text numberOfLines={1} className="font-poppins-bold text-[18px] text-white">
                 {user?.name || user?.username || 'Learner'}

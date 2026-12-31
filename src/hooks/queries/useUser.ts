@@ -5,7 +5,8 @@ import {
   type UpdateProfilePayload,
 } from '@/services/api/user.service';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { setUser } from '@/store/slices/authSlice';
+import { clearAuthSession, setUser } from '@/store/slices/authSlice';
+import { clearStoredPushToken } from '@/utils/pushNotifications';
 import { queryKeys } from './queryKeys';
 
 export function useMe() {
@@ -91,6 +92,64 @@ export function useDisableTwoFactor() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.twoFactor });
       queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+}
+
+export function useUploadProfilePhoto() {
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (file: { uri: string; name?: string; type?: string }) =>
+      userService.uploadPhoto(file),
+    onSuccess: (data) => {
+      if (data.user) {
+        dispatch(
+          setUser({
+            ...data.user,
+            profile_photo_url: data.profile_photo_url ?? data.user.profile_photo_url,
+          })
+        );
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+}
+
+export function useRemoveProfilePhoto() {
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => userService.removePhoto(),
+    onSuccess: (data) => {
+      if (data.user) {
+        dispatch(
+          setUser({
+            ...data.user,
+            profile_photo_url: null,
+          })
+        );
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    },
+  });
+}
+
+export function useDeleteAccount() {
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (password: string) => {
+      const res = await userService.deleteAccount(password);
+      await clearStoredPushToken();
+      await dispatch(clearAuthSession()).unwrap();
+      return res;
+    },
+    onSuccess: () => {
+      queryClient.clear();
     },
   });
 }

@@ -13,7 +13,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/useTheme';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { saveLocalAvatar } from '@/store/slices/appSlice';
-import { useUpdateMe } from '@/hooks/queries/useUser';
+import {
+  useRemoveProfilePhoto,
+  useUpdateMe,
+  useUploadProfilePhoto,
+} from '@/hooks/queries/useUser';
 import { ApiError } from '@/services/api/client';
 import { PortalHeader } from '@/components/layout/PortalHeader';
 import { PageTitleBlock } from '@/components/layout/PageTitleBlock';
@@ -30,11 +34,17 @@ export default function GeneralSettingsScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const localAvatar = useAppSelector((s) => s.app.localAvatar);
-  const savedAvatarUri =
-    localAvatar && user?.id && localAvatar.userId === user.id
+  const fallbackLocalUri =
+    localAvatar && user?.id && localAvatar.userId === user.id && localAvatar.uri
       ? localAvatar.uri
       : null;
+  const savedAvatarUri =
+    user?.profile_photo_url !== undefined
+      ? user.profile_photo_url
+      : fallbackLocalUri;
   const updateMutation = useUpdateMe();
+  const uploadPhotoMutation = useUploadProfilePhoto();
+  const removePhotoMutation = useRemoveProfilePhoto();
 
   const nameParts = (user?.name ?? '').split(' ');
   const [description, setDescription] = useState(user?.bio ?? '');
@@ -62,11 +72,58 @@ export default function GeneralSettingsScreen() {
       quality: 0.85,
     });
     if (!result.canceled && result.assets[0]) {
-      const uri = result.assets[0].uri;
-      setPickedImageUri(uri);
-      if (user?.id) {
-        void dispatch(saveLocalAvatar({ userId: user.id, uri }));
+      const asset = result.assets[0];
+      setPickedImageUri(asset.uri);
+      try {
+        const res = await uploadPhotoMutation.mutateAsync({
+          uri: asset.uri,
+          name: asset.fileName ?? undefined,
+          type: asset.mimeType ?? undefined,
+        });
+        setPickedImageUri(res.profile_photo_url ?? asset.uri);
+        if (user?.id) {
+          void dispatch(
+            saveLocalAvatar({
+              userId: user.id,
+              uri: res.profile_photo_url ?? asset.uri,
+            })
+          );
+        }
+        setFeedbackModal({
+          tone: 'success',
+          title: 'Profile Photo Updated',
+          message: 'Your profile photo has been uploaded.',
+        });
+      } catch (err) {
+        setFeedbackModal({
+          tone: 'danger',
+          title: t('common.errorGeneric'),
+          message:
+            err instanceof Error ? err.message : 'Unable to upload profile photo.',
+        });
       }
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    try {
+      await removePhotoMutation.mutateAsync();
+      setPickedImageUri(null);
+      if (user?.id) {
+        void dispatch(saveLocalAvatar({ userId: user.id, uri: '' }));
+      }
+      setFeedbackModal({
+        tone: 'success',
+        title: 'Photo Removed',
+        message: 'Your profile photo has been removed.',
+      });
+    } catch (err) {
+      setFeedbackModal({
+        tone: 'danger',
+        title: t('common.errorGeneric'),
+        message:
+          err instanceof Error ? err.message : 'Unable to remove profile photo.',
+      });
     }
   };
 
@@ -146,26 +203,46 @@ export default function GeneralSettingsScreen() {
 
           {/* Profile Photo Card */}
           <View className="bg-surface border border-border rounded-card p-3.5 mb-4 flex-row items-center justify-between">
-            <View className="flex-row items-center gap-3">
-              {pickedImageUri ? (
-                <Avatar uri={pickedImageUri} name={nickname || user?.name} size={44} />
-              ) : (
-                <IconBox icon="person-outline" tone="neutral" size={44} iconSize={20} />
-              )}
-              <Text className="font-poppins-semibold text-[14px] text-ink">
-                Profile photo
-              </Text>
+            <View className="flex-row items-center gap-3 flex-1 pr-2">
+              <Avatar
+                uri={user?.profile_photo_url ?? pickedImageUri}
+                name={nickname || user?.name}
+                size={44}
+              />
+              <View className="flex-1">
+                <Text className="font-poppins-semibold text-[14px] text-ink">
+                  Profile photo
+                </Text>
+                <Text className="font-poppins text-[11px] text-muted">
+                  JPG, PNG or WebP (max 4 MB)
+                </Text>
+              </View>
             </View>
 
-            <Pressable
-              onPress={pickAvatar}
-              accessibilityRole="button"
-              className="px-4 py-2 rounded-xl bg-subtle active:opacity-80"
-            >
-              <Text className="font-poppins-semibold text-[13px] text-ink">
-                Upload
-              </Text>
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              {(user?.profile_photo_url || pickedImageUri) ? (
+                <Pressable
+                  onPress={handleRemoveAvatar}
+                  disabled={removePhotoMutation.isPending || uploadPhotoMutation.isPending}
+                  accessibilityRole="button"
+                  className="px-3 py-2 rounded-xl bg-error-soft active:opacity-80"
+                >
+                  <Text className="font-poppins-semibold text-[12px] text-error">
+                    {removePhotoMutation.isPending ? '...' : 'Remove'}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                onPress={pickAvatar}
+                disabled={uploadPhotoMutation.isPending || removePhotoMutation.isPending}
+                accessibilityRole="button"
+                className="px-4 py-2 rounded-xl bg-subtle active:opacity-80"
+              >
+                <Text className="font-poppins-semibold text-[13px] text-ink">
+                  {uploadPhotoMutation.isPending ? 'Uploading...' : 'Upload'}
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
           {/* Form Card */}

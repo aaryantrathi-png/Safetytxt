@@ -14,6 +14,7 @@ export interface UserProfile {
   id: number;
   name: string;
   email: string;
+  profile_photo_url?: string | null;
   username?: string | null;
   first_name?: string | null;
   last_name?: string | null;
@@ -156,7 +157,7 @@ export interface QuizAnswerOption {
 
 export interface QuizQuestion {
   id: number;
-  type: 'single_choice' | 'true_false';
+  type: 'single_choice' | 'multi_choice' | 'true_false';
   title: string;
   points: number;
   order: number;

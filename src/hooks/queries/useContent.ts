@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import {
   contentService,
   type ContactFormPayload,
@@ -17,6 +17,14 @@ export function usePublicPosts() {
       const last = lastPage.meta?.last_page ?? lastPage.last_page ?? 1;
       return current < last ? current + 1 : undefined;
     },
+  });
+}
+
+export function usePublicPostDetail(slug: string) {
+  return useQuery({
+    queryKey: queryKeys.publicPost(slug),
+    queryFn: () => contentService.getPageOrPost(slug, 'post'),
+    enabled: Boolean(slug),
   });
 }
 

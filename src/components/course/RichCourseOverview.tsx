@@ -18,12 +18,14 @@ interface ParsedVideo {
 }
 
 function resolveMediaUrl(url: string): string {
-  const trimmed = url.trim();
+  const trimmed = url.trim().replace(/\/storage\/+storage\//g, '/storage/');
   if (trimmed.startsWith('/storage/')) {
     return `${ENV.apiBaseUrl}${trimmed}`;
   }
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed.replace(/^https?:\/\/[^/]+\/storage\//, `${ENV.apiBaseUrl}/storage/`);
+    return trimmed
+      .replace(/^https?:\/\/[^/]+\/storage\//, `${ENV.apiBaseUrl}/storage/`)
+      .replace(/\/storage\/+storage\//g, '/storage/');
   }
   return `${ENV.apiBaseUrl}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 }
@@ -66,6 +68,21 @@ function parseCourseOverview(rawHtml: string): {
     return '';
   });
 
+  safe = safe.replace(
+    /<video([^>]*)>[\s\S]*?<\/video>/gi,
+    (_match, attrs: string) => {
+      const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
+      const posterMatch = attrs.match(/poster=["']([^"']+)["']/i);
+      if (srcMatch?.[1]) {
+        videos.push({
+          mp4: resolveMediaUrl(srcMatch[1]),
+          poster: posterMatch?.[1] ? resolveMediaUrl(posterMatch[1]) : undefined,
+        });
+      }
+      return '';
+    }
+  );
+
   const vimeos: string[] = [];
   safe = safe.replace(
     /<iframe[^>]+src=["'](https:\/\/player\.vimeo\.com\/[^"']+)["'][^>]*>[\s\S]*?<\/iframe>/gi,
@@ -104,6 +121,18 @@ function parseCourseOverview(rawHtml: string): {
     const plain = decodeHtmlEntities(safe.replace(/<[^>]+>/g, ''));
     if (plain) {
       blocks.push({ type: 'paragraph', text: plain });
+    }
+  } else {
+    // Also capture any loose text blocks before/between tags (common in WP blog HTML)
+    const strippedTags = safe
+      .replace(/<(h1|h2|h3|h4|li|p|ul|ol)[^>]*>[\s\S]*?<\/\1>/gi, '\n')
+      .replace(/<[^>]+>/g, '');
+    const extraParagraphs = strippedTags
+      .split(/\n{2,}/)
+      .map((s) => decodeHtmlEntities(s))
+      .filter((s) => s.length > 0 && s !== '&nbsp;');
+    if (blocks.length < 3 && extraParagraphs.length > 0) {
+      blocks.unshift(...extraParagraphs.map((text) => ({ type: 'paragraph' as const, text })));
     }
   }
 

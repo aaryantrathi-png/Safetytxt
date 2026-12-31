@@ -34,6 +34,22 @@ export interface AuthTokenResponse {
   token: string;
 }
 
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface VerifyPasswordOtpPayload {
+  email: string;
+  otp: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  password: string;
+  password_confirmation: string;
+}
+
 export const authService = {
   async login(payload: LoginPayload): Promise<LoginResponse> {
     const { data } = await apiClient.post<LoginResponse>('/login', payload);
@@ -52,6 +68,26 @@ export const authService = {
 
   async logout(): Promise<{ message: string }> {
     const { data } = await apiClient.post<{ message: string }>('/logout');
+    return data;
+  },
+
+  async requestPasswordOtp(payload: ForgotPasswordPayload): Promise<{ message: string }> {
+    const { data } = await apiClient.post<{ message: string }>('/forgot-password', payload);
+    return data;
+  },
+
+  async verifyPasswordOtp(
+    payload: VerifyPasswordOtpPayload
+  ): Promise<{ valid: boolean; message: string }> {
+    const { data } = await apiClient.post<{ valid: boolean; message: string }>(
+      '/forgot-password/verify',
+      payload
+    );
+    return data;
+  },
+
+  async resetPassword(payload: ResetPasswordPayload): Promise<{ message: string }> {
+    const { data } = await apiClient.post<{ message: string }>('/reset-password', payload);
     return data;
   },
 };

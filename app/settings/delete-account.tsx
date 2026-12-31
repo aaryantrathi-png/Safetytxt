@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   ScrollView,
   Text,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
-import { ENV } from '@/config/env';
+import { useDeleteAccount } from '@/hooks/queries/useUser';
+import { ApiError } from '@/services/api/client';
 import { PortalHeader } from '@/components/layout/PortalHeader';
 import { PageTitleBlock } from '@/components/layout/PageTitleBlock';
 import { Input } from '@/components/ui/Input';
@@ -20,18 +20,44 @@ import { Button } from '@/components/ui/Button';
 import { ActionModal } from '@/components/ui/ActionModal';
 
 export default function DeleteAccountScreen() {
+  const router = useRouter();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, themeVars } = useTheme();
   const [password, setPassword] = useState('');
-  const [modalMode, setModalMode] = useState<'prompt' | 'support' | null>(null);
+  const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
+  const [modalMode, setModalMode] = useState<'prompt' | 'confirm' | 'error' | null>(null);
+  const [errorText, setErrorText] = useState('');
+  const deleteMutation = useDeleteAccount();
 
-  const handleDelete = () => {
-    if (!password) {
+  const handleDeletePress = () => {
+    setPasswordError(undefined);
+    if (!password.trim()) {
       setModalMode('prompt');
       return;
     }
-    setModalMode('support');
+    setModalMode('confirm');
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteMutation.mutateAsync(password);
+      setModalMode(null);
+      router.replace('/auth/login');
+    } catch (err) {
+      setModalMode(null);
+      if (err instanceof ApiError) {
+        const pwErr = err.fieldErrors?.password?.[0];
+        if (pwErr) {
+          setPasswordError(pwErr);
+          return;
+        }
+        setErrorText(err.message);
+      } else {
+        setErrorText(err instanceof Error ? err.message : 'Unable to delete account.');
+      }
+      setModalMode('error');
+    }
   };
 
   return (
@@ -61,17 +87,21 @@ export default function DeleteAccountScreen() {
               </Text>
             </View>
             <Text className="font-poppins text-[13px] leading-[19px] text-error">
-              Your account will be deleted from our database. All courses will be deleted from your account.
+              Your account will be deleted from our database. All courses, progress, and certificates will be permanently removed.
             </Text>
           </View>
 
           <View className="bg-surface border border-border rounded-card p-4">
             <Input
-              label="Confirm with your password"
+              label="Confirm with your current password"
               placeholder="Enter your password"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(val) => {
+                setPassword(val);
+                if (passwordError) setPasswordError(undefined);
+              }}
               isPassword
+              error={passwordError}
             />
           </View>
         </ScrollView>
@@ -84,7 +114,8 @@ export default function DeleteAccountScreen() {
         <Button
           title="Delete account"
           variant="destructive"
-          onPress={handleDelete}
+          loading={deleteMutation.isPending}
+          onPress={handleDeletePress}
         />
       </View>
 
@@ -101,18 +132,28 @@ export default function DeleteAccountScreen() {
       />
 
       <ActionModal
-        visible={modalMode === 'support'}
+        visible={modalMode === 'confirm'}
         tone="danger"
-        eyebrow="ACCOUNT DELETION"
-        title="Contact Support"
-        message={`Self-service account deletion is not available in the API yet. Please call ${ENV.supportPhone} to request permanent account deletion.`}
-        icon="call-outline"
-        confirmLabel={`Call ${ENV.supportPhone}`}
+        eyebrow="PERMANENT ACTION"
+        title="Delete Account Permanently?"
+        message="Are you sure you want to delete your SafetyTXT account? This action cannot be undone."
+        icon="trash-outline"
+        confirmLabel="Yes, Delete"
         cancelLabel={t('common.cancel')}
-        onConfirm={() => {
-          setModalMode(null);
-          Linking.openURL(`tel:${ENV.supportPhone.replace(/\s+/g, '')}`);
-        }}
+        loading={deleteMutation.isPending}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setModalMode(null)}
+      />
+
+      <ActionModal
+        visible={modalMode === 'error'}
+        tone="danger"
+        eyebrow="ACCOUNT MANAGEMENT"
+        title={t('common.errorGeneric')}
+        message={errorText}
+        icon="alert-circle-outline"
+        confirmLabel={t('common.ok')}
+        onConfirm={() => setModalMode(null)}
         onClose={() => setModalMode(null)}
       />
     </View>

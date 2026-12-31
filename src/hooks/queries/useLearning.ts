@@ -52,6 +52,16 @@ export function useQuizQuestions(quizId: number, enabled = true) {
   });
 }
 
+export function useQuizAttempts(quizId: number, enabled = true) {
+  const token = useAppSelector((s) => s.auth.token);
+
+  return useQuery({
+    queryKey: queryKeys.quizAttempts(quizId),
+    queryFn: () => learningService.getQuizAttempts(quizId),
+    enabled: enabled && Boolean(token) && quizId > 0,
+  });
+}
+
 export function useStartQuizAttempt(quizId: number) {
   const dispatch = useAppDispatch();
 
@@ -90,6 +100,7 @@ export function useSubmitQuizAttempt(slug?: string) {
     mutationFn: (attemptId: number) => learningService.submitAttempt(attemptId),
     onSuccess: (attempt) => {
       queryClient.setQueryData(queryKeys.attemptDetail(attempt.id), attempt);
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizAttempts(attempt.quiz_id) });
       dispatch(clearQuizAttemptState(attempt.id));
       if (slug) {
         queryClient.invalidateQueries({ queryKey: queryKeys.learnCurriculum(slug) });

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,7 +28,7 @@ import {
   useMyEnrollments,
   usePreviewCourses,
 } from '@/hooks/queries/useCourses';
-import { useSubmitContact } from '@/hooks/queries/useContent';
+import { usePublicPosts, useSubmitContact } from '@/hooks/queries/useContent';
 import { PortalHeader } from '@/components/layout/PortalHeader';
 import { PageTitleBlock } from '@/components/layout/PageTitleBlock';
 import { Button } from '@/components/ui/Button';
@@ -51,9 +52,11 @@ export default function HomeScreen() {
   useNotificationsList();
 
   const previewQuery = usePreviewCourses();
+  const postsQuery = usePublicPosts();
   const enrollmentsQuery = useMyEnrollments();
   const certificatesQuery = useMyCertificates();
   const contactMutation = useSubmitContact();
+  const blogPosts = postsQuery.data?.pages[0]?.data ?? [];
 
   const [contactOpen, setContactOpen] = useState(false);
   const [firstNameInput, setFirstNameInput] = useState(user?.first_name ?? user?.name ?? '');
@@ -89,6 +92,7 @@ export default function HomeScreen() {
 
   const onRefresh = () => {
     void previewQuery.refetch();
+    void postsQuery.refetch();
     if (token) {
       void enrollmentsQuery.refetch();
       void certificatesQuery.refetch();
@@ -514,6 +518,77 @@ export default function HomeScreen() {
             <EmptyState title={t('courses.noResults')} />
           )}
         </View>
+
+        {/* Safety Blog Carousel */}
+        {blogPosts.length > 0 ? (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-3">
+              <Text
+                className={`font-poppins-bold text-ink ${
+                  !token ? 'text-[19px]' : 'text-[17px]'
+                }`}
+              >
+                Safety Blog
+              </Text>
+              <Pressable
+                onPress={() => router.push('/blog' as never)}
+                hitSlop={8}
+                className="flex-row items-center gap-0.5 py-1"
+              >
+                <Text className="font-poppins-medium text-[13px] text-muted">
+                  View all
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={colors.mutedText} />
+              </Pressable>
+            </View>
+
+            <FlatList
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              data={blogPosts.slice(0, 6)}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={({ item }) => {
+                const img = item.featured_image
+                  ? item.featured_image.replace(
+                      /^https?:\/\/[^/]+\/storage\//,
+                      `${ENV.apiBaseUrl}/storage/`
+                    )
+                  : null;
+                return (
+                  <Pressable
+                    onPress={() => router.push(`/blog/${item.slug}` as never)}
+                    className="w-[230px] mr-3 bg-surface border border-border rounded-card overflow-hidden active:opacity-90"
+                  >
+                    {img ? (
+                      <Image
+                        source={{ uri: img }}
+                        style={{ width: '100%', height: 112 }}
+                        contentFit="cover"
+                      />
+                    ) : (
+                      <View className="h-[112px] bg-secondary items-center justify-center">
+                        <Ionicons name="newspaper-outline" size={28} color={colors.primary} />
+                      </View>
+                    )}
+                    <View className="p-3">
+                      <Text
+                        numberOfLines={2}
+                        className="font-poppins-semibold text-[13px] leading-[18px] text-ink mb-1"
+                      >
+                        {item.title}
+                      </Text>
+                      {item.published_at ? (
+                        <Text className="font-poppins text-[11px] text-muted">
+                          {new Date(item.published_at).toLocaleDateString()}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              }}
+            />
+          </View>
+        ) : null}
 
         {/* Bottom Website & Support Phone Card */}
         <View className="bg-surface border border-border rounded-card px-4 py-3.5 flex-row items-center justify-between">

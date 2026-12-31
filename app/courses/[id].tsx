@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Pressable,
   ScrollView,
   Share,
   Text,
@@ -205,6 +206,15 @@ export default function CourseDetailsScreen() {
             </View>
           ) : null}
 
+          {typeof course.quizzes_count === 'number' && course.quizzes_count > 0 ? (
+            <View className="px-3.5 py-2 rounded-xl bg-surface border border-border flex-row items-center gap-2">
+              <Ionicons name="help-circle-outline" size={15} color={colors.warning} />
+              <Text className="font-poppins-medium text-[12px] text-ink">
+                {course.quizzes_count} {course.quizzes_count === 1 ? 'Quiz' : 'Quizzes'}
+              </Text>
+            </View>
+          ) : null}
+
           {course.membership_level?.name ? (
             <View className="px-3.5 py-2 rounded-xl bg-primary-soft border border-border flex-row items-center gap-2">
               <Ionicons name="card-outline" size={15} color={colors.warning} />
@@ -255,35 +265,49 @@ export default function CourseDetailsScreen() {
             </Text>
           ) : (
             <View className="gap-2.5">
-              {course.curriculum.map((item, idx) => (
-                <View
-                  key={`${item.type}-${item.id}`}
-                  className={`flex-row items-center justify-between py-1.5 ${
-                    idx > 0 ? 'border-t border-border/60 pt-2.5' : ''
-                  }`}
-                >
-                  <View className="flex-row items-center gap-2.5 flex-1 mr-2">
-                    <Ionicons
-                      name={
-                        item.type === 'quiz'
-                          ? 'help-circle-outline'
-                          : 'play-circle-outline'
-                      }
-                      size={17}
-                      color={colors.mutedText}
-                    />
-                    <Text className="font-poppins text-[14px] text-ink flex-1">
-                      {idx + 1}. {item.title}
-                    </Text>
-                  </View>
+              {course.curriculum.map((item, idx) => {
+                const isQuiz = item.type === 'quiz';
+                return (
+                  <Pressable
+                    key={`${item.type}-${item.id}`}
+                    disabled={!enrollment}
+                    onPress={() => {
+                      if (!enrollment) return;
+                      router.push({
+                        pathname: '/learning/[courseId]',
+                        params: {
+                          courseId: course.slug,
+                          itemType: item.type,
+                          itemId: String(item.id),
+                        },
+                      });
+                    }}
+                    className={`flex-row items-center justify-between py-1.5 ${
+                      idx > 0 ? 'border-t border-border/60 pt-2.5' : ''
+                    } ${enrollment ? 'active:opacity-75' : ''}`}
+                  >
+                    <View className="flex-row items-center gap-2.5 flex-1 mr-2">
+                      <Ionicons
+                        name={isQuiz ? 'help-circle-outline' : 'play-circle-outline'}
+                        size={18}
+                        color={isQuiz ? colors.warning : colors.mutedText}
+                      />
+                      <Text className="font-poppins text-[14px] text-ink flex-1">
+                        {idx + 1}. {item.title}
+                      </Text>
+                    </View>
 
-                  {item.questions_count ? (
-                    <Text className="font-poppins text-[12px] text-muted">
-                      {item.questions_count} Qs
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
+                    <View className="flex-row items-center gap-2">
+                      {isQuiz ? <Badge label="Quiz" tone="primary" /> : null}
+                      {item.questions_count ? (
+                        <Text className="font-poppins text-[12px] text-muted">
+                          {item.questions_count} Qs
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
           )}
         </View>

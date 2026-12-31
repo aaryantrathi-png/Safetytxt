@@ -23,4 +23,5 @@ export const queryKeys = {
 
   notifications: ['notifications'] as const,
   publicPosts: ['content', 'posts'] as const,
+  publicPost: (slug: string) => ['content', 'post', slug] as const,
 };
