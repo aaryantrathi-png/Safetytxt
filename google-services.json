@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "869393357930",
+    "project_id": "safetytxt-5c226",
+    "storage_bucket": "safetytxt-5c226.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:869393357930:android:466480ab968dd2bfd6be13",
+        "android_client_info": {
+          "package_name": "com.safetytxt.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2SJPCqi0bKIsY2RxYCAnkWnQgN8JpGLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
